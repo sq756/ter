@@ -5,26 +5,78 @@ on:
       - main
     tags:
       - 'v*'
-  workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: write
 
 jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-latest, ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies (ubuntu only)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev openssh-server
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --lib
+        working-directory: src-tauri
+      - uses: actions/setup-go@v5
+        if: runner.os != 'Windows'
+        with:
+          go-version-file: ter_agent/go.mod
+          cache-dependency-path: ter_agent/go.sum
+      - run: go vet ./... && go test ./...
+        if: runner.os != 'Windows'
+        working-directory: ter_agent
+
+  agent:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ter_agent/go.mod
+          cache-dependency-path: ter_agent/go.sum
+      - name: Build the server agent
+        working-directory: ter_agent
+        env:
+          CGO_ENABLED: 0
+        run: |
+          for target in linux/amd64 linux/arm64 darwin/arm64; do
+            GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags='-s -w' -o "out/ter_agent_${target/\//_}" .
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ter_agent/out/*
+
   release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: macos-latest
-            goos: darwin
-            binary_name: agent_macos
           - platform: ubuntu-22.04
-            goos: linux
-            binary_name: agent_linux_amd64
           - platform: windows-latest
-            goos: windows
-            binary_name: agent.exe
     runs-on: ${{ matrix.platform }}
     steps:
       - name: Checkout repository
@@ -55,13 +107,7 @@ jobs:
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
-          work-dir: src-tauri
-
-      - name: Go setup
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.21'
-          cache-dependency-path: ter_agent/go.sum
+          workspaces: src-tauri
 
       - name: Sync node version and setup cache
         uses: actions/setup-node@v4
@@ -71,13 +117,6 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci
-
-      - name: Build Agent
-        shell: bash
-        run: |
-          cd ter_agent
-          GOOS=${{ matrix.goos }} GOARCH=amd64 go build -o ${{ matrix.binary_name }} main.go || true
-          cd ..
 
       - name: Build the app
         uses: tauri-apps/tauri-action@v0
@@ -91,6 +130,8 @@ jobs:
           prerelease: false
 
   android:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -121,7 +162,7 @@ jobs:
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
-          work-dir: src-tauri
+          workspaces: src-tauri
 
       - name: Setup Node
         uses: actions/setup-node@v4

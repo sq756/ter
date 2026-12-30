@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "ter",
-  "version": "2.18.7",
+  "version": "3.0.0",
   "identifier": "com.sq756.ter",
   "build": {
     "frontendDist": "../dist",
@@ -18,18 +18,13 @@
         "resizable": true,
         "fullscreen": false,
         "decorations": false,
-        "transparent": true
-      },
-      {
-        "label": "auth-gateway",
-        "title": "VPN_AUTHENTICATION_GATEWAY",
-        "width": 800,
-        "height": 600,
-        "visible": false
+        "transparent": true,
+        "minWidth": 360,
+        "minHeight": 400
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self' data:; frame-src blob: http: https:; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
   "bundle": {
@@ -41,9 +36,6 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ],
-    "resources": [
-      "../ter_agent/agent_linux_amd64"
     ]
   }
 }

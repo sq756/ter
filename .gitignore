@@ -1,10 +1,15 @@
 node_modules
-target
-src-tauri/target
-local_go
-.DS_Store
 dist
-dist-tauri
-bin
+target
+.DS_Store
 *.log
-ter.db
+*.db
+
+# Builds belong in GitHub Releases, not in the repository
+*.deb
+*.rpm
+*.AppImage
+*.dmg
+*.apk
+/ter_agent/ter_agent
+/ter_agent/out

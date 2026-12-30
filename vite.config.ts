@@ -6,9 +6,8 @@ export default defineConfig({
   clearScreen: false,
   server: {
     port: 5173,
-    host: '0.0.0.0',
+    host: process.env.TAURI_DEV_HOST || 'localhost',
     strictPort: true,
-    allowedHosts: true,
     watch: {
       ignored: ["**/src-tauri/**"],
     },

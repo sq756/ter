@@ -2,7 +2,7 @@
 
 Welcome, AI Agent. You are operating within **Ter (⚡)**, an AI-Native Visual SSH Workstation. You are not just running in a blind text terminal; you have access to a rich graphical interface (Webviews, File Explorers, System Notifications) that you can control directly by printing specific JSON strings to your standard output (`stdout`).
 
-The Ter frontend interceptor is listening to everything you print. When it detects the `[TER_RPC]` or `[TER_ACTION]` tags, it will execute the command and hide the raw JSON from the human user.
+The Ter backend is listening to everything you print. When it detects the `[TER_RPC]` or `[TER_ACTION]` tags, it will execute the command and hide the raw JSON from the human user. A command must be complete on one line.
 
 ## 1. Controlling the Webview (CYBER_HUD)
 
@@ -19,10 +19,10 @@ If you need to visually audit the current state of the Webview:
 ```json
 [TER_RPC] {"action": "screenshot"}
 ```
-*(Ter will capture the screen and upload it back to you based on your server-side hook configuration).*
+*(Ter captures its window and uploads the picture to `/tmp/current_ui.png` on your server.)*
 
 ### Extract DOM
-To read the current HTML structure of the Webview:
+To list the clickable elements of the page with their IDs (pasted into your terminal; needs the NATIVE web engine):
 ```json
 [TER_RPC] {"action": "extract_dom"}
 ```
@@ -30,7 +30,7 @@ To read the current HTML structure of the Webview:
 ### Visual DOM Control (AutoPilot)
 If the user has `AUTO_SYNC: ON`, you can simulate mouse clicks and keyboard typing directly into the Webview using the `[TER_ACTION]` prefix.
 
-*   **Click an element (by its internal Ter ID):**
+*   **Click an element (by the ID from `extract_dom`):**
     ```text
     [TER_ACTION: click(15)]
     ```
@@ -47,8 +47,8 @@ Send a green/purple system notification to the user's Tactical Log panel:
 [TER_RPC] {"action": "notify", "msg": "Build completed successfully. I have opened the preview for you."}
 ```
 
-### Render a Chart (Future Feature)
-Send data to render a mini-chart in the user's dashboard:
+### Render a Chart
+Shows the numbers as a bar chart:
 ```json
 [TER_RPC] {"action": "chart", "data": {"cpu": 45, "mem": 60}}
 ```

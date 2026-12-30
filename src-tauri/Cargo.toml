@@ -1,12 +1,12 @@
 [package]
 name = "ter"
-version = "2.18.0"
+version = "3.0.0"
 description = "Ter - Advanced SSH & Webview Terminal"
 authors = ["sq"]
 license = "MIT"
 repository = "https://github.com/sq756/ter"
-edition = "2021"
-rust-version = "1.77.2"
+edition = "2024"
+rust-version = "1.85"
 
 [lib]
 name = "ter_lib"
@@ -16,40 +16,38 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.5.6", features = [] }
 
 [dependencies]
-serde_json = "1.0"
-serde = { version = "1.0", features = ["derive"] }
-log = "0.4"
-tauri = { version = "2.10.3", features = ["image-png", "image-ico"] }
-tauri-plugin-log = "2"
-anyhow = "1.0.102"
-async-trait = "0.1.89"
-russh = "0.57.1"
-russh-keys = "0.49.2"
-russh-sftp = "2.0.4"
-ssh-key = "0.6.7"
-tokio = { version = "1.50.0", features = ["full"] }
-uuid = { version = "1.11.0", features = ["v4"] }
-tauri-plugin-dialog = "2.6.0"
-tauri-plugin-shell = "2.3.5"
-tauri-plugin-clipboard-manager = "2.2.0"
-sqlx = { version = "0.8.3", features = ["runtime-tokio-rustls", "sqlite", "macros"] }
-sqlx-sqlite = { version = "0.8.3", features = ["bundled"] }
 aes-gcm = "0.10"
+anyhow = "1"
 argon2 = "0.5"
-rand = "0.8"
-subtle = "2.4"
 base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+dashmap = "6"
+dirs = "6"
+futures-util = "0.3"
+log = "0.4"
+memchr = "2"
+rand = "0.8"
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+russh = "0.57.1"
+russh-sftp = "2.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 serde_yaml = "0.9"
-tiny_http = "0.12"
-dashmap = "6.1.0"
-lazy_static = "1.4"
-regex = "1.10"
-chrono = "0.4"
-# portable-pty moved to target-specific section below (not Android)
 sysinfo = "0.33"
-tauri-plugin-fs = "2.4.5"
+tauri = { version = "2.10.3", features = ["image-ico", "image-png"] }
+tauri-plugin-clipboard-manager = "2.2"
+tauri-plugin-dialog = "2.6"
+tauri-plugin-opener = "2"
+tokio = { version = "1.50", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
+uuid = { version = "1", features = ["v4"] }
 
-# portable-pty uses termios which has no Android support.
-# Gate it to desktop platforms only.
+# portable-pty needs termios, which Android lacks.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 portable-pty = "0.8"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+strip = true
