@@ -19,6 +19,8 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+      - name: Use crates.io directly instead of the mirror for China
+        run: rm src-tauri/.cargo/config.toml
       - name: Install dependencies (ubuntu only)
         if: matrix.platform == 'ubuntu-22.04'
         run: |
@@ -81,6 +83,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Use crates.io directly instead of the mirror for China
+        run: rm src-tauri/.cargo/config.toml
 
       - name: Install dependencies (ubuntu only)
         if: matrix.platform == 'ubuntu-22.04'
@@ -136,6 +140,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Use crates.io directly instead of the mirror for China
+        run: rm src-tauri/.cargo/config.toml
 
       - name: Setup Java
         uses: actions/setup-java@v4

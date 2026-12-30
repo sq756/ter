@@ -577,7 +577,12 @@ impl log::Log for UiLog {
 /// WebKitGTK renders blank windows on some drivers. WSL needs software rendering; elsewhere it is opt-in.
 #[cfg(target_os = "linux")]
 fn work_around_webkit() {
-    let set = |k, v| if std::env::var_os(k).is_none() { std::env::set_var(k, v) };
+    let set = |k, v| {
+        if std::env::var_os(k).is_none() {
+            // SAFETY: called first in `run`, before any other thread exists.
+            unsafe { std::env::set_var(k, v) }
+        }
+    };
     set("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     let wsl = std::fs::read_to_string("/proc/version").is_ok_and(|v| v.to_lowercase().contains("microsoft"));
     if wsl || std::env::var_os("TER_SOFTWARE_RENDER").is_some() {
